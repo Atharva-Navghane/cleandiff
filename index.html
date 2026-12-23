@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CleanDiff — Free Local JSON, Text &amp; .env Diff Tool</title>
+  <meta name="description" content="Compare text, JSON, and .env files privately in your browser. Side-by-side diff, inline word highlights, JSON key sorting, and one-click secret redaction — no uploads." />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://atharva-navghane.github.io/cleandiff/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="CleanDiff — Free Local JSON, Text &amp; .env Diff Tool" />
+  <meta property="og:description" content="Compare text, JSON, and .env files privately in your browser. Format JSON, sort keys, and redact secrets before sharing." />
+  <meta property="og:url" content="https://atharva-navghane.github.io/cleandiff/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="CleanDiff — Free Local JSON, Text &amp; .env Diff Tool" />
+  <meta name="twitter:description" content="Privacy-first browser diff tool with inline highlights, JSON key sorting, and secret redaction." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "CleanDiff",
+    "url": "https://atharva-navghane.github.io/cleandiff/",
+    "description": "Free, local browser-based diff tool for text, JSON, and .env files with inline word highlights, key sorting, and secret redaction.",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Any",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-name">CleanDiff</span>
+        <span class="brand-note">Runs locally in your browser</span>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="guide-btn" class="btn btn-quiet" type="button">Guide</button>
+        <button id="theme-toggle" class="btn btn-quiet" type="button" aria-label="Toggle color theme">
+          Dark
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <div class="toolbar" role="toolbar" aria-label="Diff controls">
+        <div class="segmented" role="group" aria-label="View mode">
+          <button class="segmented-btn is-active" type="button" data-view="split" aria-pressed="true">
+            Side-by-side
+          </button>
+          <button class="segmented-btn" type="button" data-view="unified" aria-pressed="false">
+            Unified
+          </button>
+        </div>
+
+        <div class="toolbar-actions">
+          <button id="format-json-btn" class="btn btn-quiet" type="button">Format JSON</button>
+          <button id="sort-json-btn" class="btn btn-quiet" type="button">Sort keys</button>
+          <button id="redact-btn" class="btn btn-quiet" type="button">Redact secrets</button>
+          <span class="toolbar-sep" aria-hidden="true"></span>
+          <button id="sample-btn" class="btn btn-quiet" type="button">Load sample</button>
+          <button id="swap-btn" class="btn btn-quiet" type="button">Swap</button>
+          <button id="clear-btn" class="btn btn-quiet" type="button">Clear</button>
+        </div>
+      </div>
+
+      <p id="status-bar" class="status-bar" role="status" aria-live="polite" hidden></p>
+
+      <section class="inputs" aria-label="Text inputs">
+        <div class="pane" data-side="left">
+          <div class="pane-head">
+            <label for="left-input" class="pane-label">Original</label>
+            <div class="pane-head-right">
+              <span id="left-count" class="pane-meta">0 lines</span>
+              <button class="pane-file-btn" type="button" data-upload="left">Open file</button>
+              <input id="left-file" type="file" hidden accept=".txt,.json,.env,.js,.ts,.css,.html,.md,.csv,.xml,.yml,.yaml,.log,.py,.java,.c,.cpp,.go,.rs,.sh,.sql" />
+            </div>
+          </div>
+          <textarea
+            id="left-input"
+            class="editor"
+            spellcheck="false"
+            placeholder="Paste original text, JSON, or .env here — or drop a file..."
+          ></textarea>
+        </div>
+
+        <div class="pane" data-side="right">
+          <div class="pane-head">
+            <label for="right-input" class="pane-label">Modified</label>
+            <div class="pane-head-right">
+              <span id="right-count" class="pane-meta">0 lines</span>
+              <button class="pane-file-btn" type="button" data-upload="right">Open file</button>
+              <input id="right-file" type="file" hidden accept=".txt,.json,.env,.js,.ts,.css,.html,.md,.csv,.xml,.yml,.yaml,.log,.py,.java,.c,.cpp,.go,.rs,.sh,.sql" />
+            </div>
+          </div>
+          <textarea
+            id="right-input"
+            class="editor"
+            spellcheck="false"
+            placeholder="Paste updated text, JSON, or .env here — or drop a file..."
+          ></textarea>
+        </div>
+      </section>
+
+      <section class="result" aria-label="Comparison output">
+        <div class="result-head">
+          <div class="result-left">
+            <h1 class="result-title">Diff</h1>
+            <div class="compare-options" role="group" aria-label="Comparison options">
+              <label class="option-check">
+                <input id="opt-whitespace" type="checkbox" />
+                <span>Ignore whitespace</span>
+              </label>
+              <label class="option-check">
+                <input id="opt-case" type="checkbox" />
+                <span>Ignore case</span>
+              </label>
+              <label class="option-check">
+                <input id="opt-collapse" type="checkbox" />
+                <span>Collapse unchanged</span>
+              </label>
+              <label class="option-check">
+                <input id="opt-char" type="checkbox" />
+                <span>Char diff</span>
+              </label>
+            </div>
+          </div>
+          <div class="result-meta">
+            <div id="diff-summary" class="summary" aria-live="polite">
+              <span class="summary-empty">Paste content above or load a sample</span>
+            </div>
+            <button id="copy-diff-btn" class="btn btn-quiet" type="button" hidden>Copy diff</button>
+            <button id="export-diff-btn" class="btn btn-quiet" type="button" hidden>Export .diff</button>
+            <button id="share-link-btn" class="btn btn-quiet" type="button" hidden>Share link</button>
+          </div>
+        </div>
+
+        <div id="diff-output" class="diff-surface">
+          <div class="empty-state">
+            <p>Nothing to compare yet.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="guide-dialog" class="guide-dialog" aria-labelledby="guide-title">
+    <div class="guide-head">
+      <h2 id="guide-title" class="guide-title">How to use CleanDiff</h2>
+      <button id="guide-close" class="btn btn-quiet" type="button" aria-label="Close guide">Close</button>
+    </div>
+
+    <div class="guide-body">
+      <section class="guide-section">
+        <h3>Quick start</h3>
+        <ol>
+          <li>Paste text, JSON, or <code>.env</code> content into <strong>Original</strong> and <strong>Modified</strong> (or click <strong>Load sample</strong>).</li>
+          <li>The diff updates automatically below, highlighting exact changed words and lines.</li>
+          <li>Use the toolbar to format, sort, redact, swap, or copy when you're ready to share.</li>
+        </ol>
+      </section>
+
+      <section class="guide-section">
+        <h3>Tools</h3>
+        <dl class="guide-list">
+          <dt>Side-by-side / Unified</dt>
+          <dd>Compare lines in two parallel scrollable panes or one combined stream.</dd>
+
+          <dt>Format JSON</dt>
+          <dd>Expands minified or messy JSON into clean 2-space indented lines.</dd>
+
+          <dt>Sort keys</dt>
+          <dd>Sorts JSON object keys alphabetically so key order doesn't cause fake diffs. Array order is preserved.</dd>
+
+          <dt>Redact secrets</dt>
+          <dd>Masks API keys, tokens, passwords, Bearer headers, JWTs, and emails before sharing.</dd>
+
+          <dt>Copy diff / Export .diff</dt>
+          <dd>Copy a plain-text unified diff (<code>+</code> / <code>-</code>) or download a <code>.diff</code> file.</dd>
+
+          <dt>Ignore whitespace / case</dt>
+          <dd>Skip spacing or letter-case differences without editing your original text.</dd>
+
+          <dt>Collapse unchanged</dt>
+          <dd>Hides long identical stretches, keeping 2 lines of context around each change.</dd>
+
+          <dt>Char diff</dt>
+          <dd>Switches inline highlights from whole words to individual characters for hunting single-letter typos.</dd>
+
+          <dt>Share link</dt>
+          <dd>Encodes both panes into the URL <code>#</code> fragment — no server involved. Redact secrets first if sensitive.</dd>
+
+          <dt>Open file / Drag &amp; drop</dt>
+          <dd>Drop any text, JSON, <code>.env</code>, or code file onto either pane to load it locally.</dd>
+
+          <dt>Swap / Clear</dt>
+          <dd>Flip Original and Modified, or wipe both panes to start fresh.</dd>
+        </dl>
+      </section>
+
+      <p class="guide-note">
+        Everything runs locally in your browser. Nothing you paste is uploaded or stored anywhere.
+        <a href="https://github.com/Atharva-Navghane/cleandiff" target="_blank" rel="noopener noreferrer">Source on GitHub</a>.
+      </p>
+    </div>
+  </dialog>
+
+  <script src="diff.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
