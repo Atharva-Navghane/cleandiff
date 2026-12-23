@@ -1,0 +1,24 @@
+# Allow search engines (Google, Bing, etc.) to index CleanDiff
+User-agent: *
+Allow: /
+
+Sitemap: https://atharva-navghane.github.io/cleandiff/sitemap.xml
+
+# Block common AI training crawlers
+User-agent: GPTBot
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: anthropic-ai
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: Bytespider
+Disallow: /
