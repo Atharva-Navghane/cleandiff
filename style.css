@@ -8,8 +8,8 @@
   --border-strong: #cfcfc8;
 
   --ink: #18181b;
-  --ink-muted: #5c5c63;
-  --ink-subtle: #82828a;
+  --ink-muted: #4b4b52;
+  --ink-subtle: #616169;
 
   --accent: #18181b;
   --accent-ink: #ffffff;
@@ -17,13 +17,13 @@
   --add-bg: #eefaf1;
   --add-gutter: #daf3e0;
   --add-ink: #14532d;
-  --add-mark: #15803d;
+  --add-mark: #14532d;
   --add-word: #b7ebc6;
 
   --del-bg: #fdf0f0;
   --del-gutter: #f9dbdb;
   --del-ink: #7f1d1d;
-  --del-mark: #b91c1c;
+  --del-mark: #991b1b;
   --del-word: #f6c2c2;
 
   --empty-cell: #f5f5f2;
@@ -42,22 +42,22 @@
   --border-strong: #3a3a42;
 
   --ink: #f4f4f5;
-  --ink-muted: #a1a1aa;
-  --ink-subtle: #71717a;
+  --ink-muted: #b4b4be;
+  --ink-subtle: #9a9aa4;
 
   --accent: #f4f4f5;
   --accent-ink: #111113;
 
   --add-bg: #10261b;
   --add-gutter: #143323;
-  --add-ink: #bbf7d0;
-  --add-mark: #4ade80;
+  --add-ink: #d1fae5;
+  --add-mark: #86efac;
   --add-word: #1f5c3a;
 
   --del-bg: #2a1416;
   --del-gutter: #38191c;
-  --del-ink: #fecaca;
-  --del-mark: #f87171;
+  --del-ink: #fee2e2;
+  --del-mark: #fca5a5;
   --del-word: #69262c;
 
   --empty-cell: #151518;
@@ -106,9 +106,43 @@ body {
 }
 
 .brand-name {
+  margin: 0;
   font-weight: 600;
   font-size: 15px;
   letter-spacing: -0.01em;
+}
+
+/* Accessibility utilities */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  top: -48px;
+  left: 16px;
+  z-index: 100;
+  padding: 8px 14px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 12px;
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
 
 .brand-note {
@@ -339,9 +373,23 @@ body {
 }
 
 button:focus-visible,
-textarea:focus-visible {
-  outline: 2px solid var(--ink-muted);
+textarea:focus-visible,
+input:focus-visible,
+a:focus-visible,
+.split-pane:focus-visible,
+.diff-surface:focus-visible {
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }
 
 /* Input panes */
