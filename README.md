@@ -2,6 +2,8 @@
 
 A minimal, browser-only diff tool for text, JSON, and `.env` files. Everything runs locally in your browser — nothing is uploaded, logged, or sent to a server.
 
+*Couldn't find a diff tool that wasn't covered in ads, paywalls, or "please upload your prod config" vibes, so I built one myself.*
+
 **[Open CleanDiff Live](https://atharva-navghane.github.io/cleandiff/)**
 
 ![CleanDiff side-by-side diff showing formatted JSON, redacted API key, and inline word highlights](./docs/screenshot.png)
