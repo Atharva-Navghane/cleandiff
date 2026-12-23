@@ -571,10 +571,16 @@
     }
   });
 
-  optWhitespace.addEventListener("change", update);
-  optCase.addEventListener("change", update);
-  optCollapse.addEventListener("change", update);
-  optChar.addEventListener("change", update);
+  for (const checkbox of [optWhitespace, optCase, optCollapse, optChar]) {
+    checkbox.addEventListener("change", update);
+    checkbox.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        checkbox.checked = !checkbox.checked;
+        update();
+      }
+    });
+  }
 
   for (const btn of uploadButtons) {
     btn.addEventListener("click", () => {
