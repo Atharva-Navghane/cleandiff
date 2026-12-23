@@ -115,18 +115,35 @@
     return n === 1 ? "1 line" : `${n} lines`;
   }
 
-  function makeCell(className, text) {
+  function makeCell(className, text, options) {
     const td = document.createElement("td");
     td.className = className;
-    td.textContent = text;
+    if (options && options.ariaHidden) {
+      td.setAttribute("aria-hidden", "true");
+    }
+    if (options && options.srPrefix) {
+      const sr = document.createElement("span");
+      sr.className = "sr-only";
+      sr.textContent = options.srPrefix;
+      td.appendChild(sr);
+      td.appendChild(document.createTextNode(text));
+    } else {
+      td.textContent = text;
+    }
     return td;
   }
 
-  function makeTokenCell(className, tokens, highlightClass) {
+  function makeTokenCell(className, tokens, highlightClass, srPrefix) {
     const td = document.createElement("td");
     td.className = className;
+    if (srPrefix) {
+      const sr = document.createElement("span");
+      sr.className = "sr-only";
+      sr.textContent = srPrefix;
+      td.appendChild(sr);
+    }
     if (!tokens || tokens.length === 0) {
-      td.textContent = " ";
+      td.appendChild(document.createTextNode(" "));
       return td;
     }
     for (const part of tokens) {
@@ -179,6 +196,7 @@
   function renderUnified(ops) {
     const table = document.createElement("table");
     table.className = "diff-table";
+    table.setAttribute("aria-label", "Unified diff");
     const tbody = document.createElement("tbody");
 
     for (const op of ops) {
@@ -198,14 +216,16 @@
       if (op.type === "del") tr.className = "is-del";
 
       const sign = op.type === "add" ? "+" : op.type === "del" ? "-" : " ";
+      const srPrefix =
+        op.type === "add" ? "Added: " : op.type === "del" ? "Removed: " : "";
       const oldNum = op.oldLine !== null ? String(op.oldLine) : "";
       const newNum = op.newLine !== null ? String(op.newLine) : "";
 
       tr.append(
         makeCell("diff-num", oldNum),
         makeCell("diff-num", newNum),
-        makeCell("diff-sign", sign),
-        makeCell("diff-code", op.text || " ")
+        makeCell("diff-sign", sign, { ariaHidden: true }),
+        makeCell("diff-code", op.text || " ", srPrefix ? { srPrefix } : null)
       );
       tbody.appendChild(tr);
     }
@@ -221,14 +241,22 @@
 
     const leftPane = document.createElement("div");
     leftPane.className = "split-pane";
+    leftPane.setAttribute("role", "region");
+    leftPane.setAttribute("aria-label", "Original diff pane");
+    leftPane.tabIndex = 0;
     const leftTable = document.createElement("table");
     leftTable.className = "diff-table";
+    leftTable.setAttribute("aria-label", "Original lines");
     const leftBody = document.createElement("tbody");
 
     const rightPane = document.createElement("div");
     rightPane.className = "split-pane";
+    rightPane.setAttribute("role", "region");
+    rightPane.setAttribute("aria-label", "Modified diff pane");
+    rightPane.tabIndex = 0;
     const rightTable = document.createElement("table");
     rightTable.className = "diff-table";
+    rightTable.setAttribute("aria-label", "Modified lines");
     const rightBody = document.createElement("tbody");
 
     for (const row of rows) {
@@ -268,20 +296,26 @@
       // Left row (Original)
       const ltr = document.createElement("tr");
       if (row.left) {
-        const state = row.left.type === "del" ? " is-del" : "";
-        const sign = row.left.type === "del" ? "-" : " ";
+        const isDel = row.left.type === "del";
+        const state = isDel ? " is-del" : "";
+        const sign = isDel ? "-" : " ";
+        const srPrefix = isDel ? "Removed: " : "";
         ltr.append(
           makeCell(`diff-num${state}`, String(row.left.oldLine)),
-          makeCell(`diff-sign${state}`, sign),
+          makeCell(`diff-sign${state}`, sign, { ariaHidden: true }),
           inline
-            ? makeTokenCell(`diff-code${state}`, inline.left, "tok-del")
-            : makeCell(`diff-code${state}`, row.left.text || " ")
+            ? makeTokenCell(`diff-code${state}`, inline.left, "tok-del", srPrefix)
+            : makeCell(
+                `diff-code${state}`,
+                row.left.text || " ",
+                srPrefix ? { srPrefix } : null
+              )
         );
       } else {
         ltr.append(
-          makeCell("diff-num is-empty", ""),
-          makeCell("diff-sign is-empty", ""),
-          makeCell("diff-code is-empty", "")
+          makeCell("diff-num is-empty", "", { ariaHidden: true }),
+          makeCell("diff-sign is-empty", "", { ariaHidden: true }),
+          makeCell("diff-code is-empty", "", { ariaHidden: true })
         );
       }
       leftBody.appendChild(ltr);
@@ -289,20 +323,26 @@
       // Right row (Modified)
       const rtr = document.createElement("tr");
       if (row.right) {
-        const state = row.right.type === "add" ? " is-add" : "";
-        const sign = row.right.type === "add" ? "+" : " ";
+        const isAdd = row.right.type === "add";
+        const state = isAdd ? " is-add" : "";
+        const sign = isAdd ? "+" : " ";
+        const srPrefix = isAdd ? "Added: " : "";
         rtr.append(
           makeCell(`diff-num${state}`, String(row.right.newLine)),
-          makeCell(`diff-sign${state}`, sign),
+          makeCell(`diff-sign${state}`, sign, { ariaHidden: true }),
           inline
-            ? makeTokenCell(`diff-code${state}`, inline.right, "tok-add")
-            : makeCell(`diff-code${state}`, row.right.text || " ")
+            ? makeTokenCell(`diff-code${state}`, inline.right, "tok-add", srPrefix)
+            : makeCell(
+                `diff-code${state}`,
+                row.right.text || " ",
+                srPrefix ? { srPrefix } : null
+              )
         );
       } else {
         rtr.append(
-          makeCell("diff-num is-empty", ""),
-          makeCell("diff-sign is-empty", ""),
-          makeCell("diff-code is-empty", "")
+          makeCell("diff-num is-empty", "", { ariaHidden: true }),
+          makeCell("diff-sign is-empty", "", { ariaHidden: true }),
+          makeCell("diff-code is-empty", "", { ariaHidden: true })
         );
       }
       rightBody.appendChild(rtr);
@@ -368,8 +408,14 @@
   }
 
   function setTheme(theme) {
+    const isDark = theme === "dark";
     document.documentElement.setAttribute("data-theme", theme);
-    themeToggle.textContent = theme === "dark" ? "Light" : "Dark";
+    themeToggle.textContent = isDark ? "Light" : "Dark";
+    themeToggle.setAttribute("aria-pressed", String(isDark));
+    themeToggle.setAttribute(
+      "aria-label",
+      isDark ? "Use light theme" : "Use dark theme"
+    );
     try {
       localStorage.setItem("cleandiff-theme", theme);
     } catch (_) {
